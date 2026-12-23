@@ -1,53 +1,66 @@
-
 import datetime
+from pathlib import Path
+
+JOURNAL_FILE = Path("journal.txt")
+
 
 def add_entry():
-    date = datetime.date.today()
-    mood = input("Enter your mood: ")
-    note = input("Write your journal: ")
+    entry_date = datetime.date.today().isoformat()
+    mood = input("Enter your mood: ").strip()
+    note = input("Write your journal: ").strip()
 
-    with open("journal.txt", "a") as f:
-        f.write("\nDate: " + str(date))
-        f.write("\nMood: " + mood)
-        f.write("\nEntry: " + note)
-        f.write("\n----------------------\n")
+    if not note:
+        print("Entry cannot be empty. Nothing saved.")
+        return
+
+    block = (
+        f"Date: {entry_date}\n"
+        f"Mood: {mood or 'Unspecified'}\n"
+        f"Entry: {note}\n"
+        "----------------------\n"
+    )
+
+    with JOURNAL_FILE.open("a", encoding="utf-8") as f:
+        f.write(block)
 
     print("Entry saved successfully!")
 
 
 def view_entries():
-    try:
-        with open("journal.txt", "r") as f:
-            data = f.read()
-
-        if data:
-            print("\n===== YOUR JOURNAL =====")
-            print(data)
-        else:
-            print("No entries found.")
-
-    except FileNotFoundError:
+    if not JOURNAL_FILE.exists():
         print("No journal entries found.")
+        return
+
+    with JOURNAL_FILE.open("r", encoding="utf-8") as f:
+        data = f.read().strip()
+
+    if not data:
+        print("No journal entries found.")
+        return
+
+    print("\n===== YOUR JOURNAL =====")
+    print(data)
 
 
-while True:
+def main():
+    while True:
+        print("\n===== DIGITAL JOURNAL =====")
+        print("1. Add Entry")
+        print("2. View Entries")
+        print("3. Exit")
 
-    print("\n===== DIGITAL JOURNAL =====")
-    print("1. Add Entry")
-    print("2. View Entries")
-    print("3. Exit")
+        ch = input("Enter your choice: ").strip()
 
-    ch = input("Enter your choice: ")
+        if ch == "1":
+            add_entry()
+        elif ch == "2":
+            view_entries()
+        elif ch == "3":
+            print("Thank you for using Digital Journal!")
+            break
+        else:
+            print("Invalid choice!")
 
-    if ch == "1":
-        add_entry()
 
-    elif ch == "2":
-        view_entries()
-
-    elif ch == "3":
-        print("Thank you for using Digital Journal!")
-        break
-
-    else:
-        print("Invalid choice!")
+if __name__ == "__main__":
+    main()
